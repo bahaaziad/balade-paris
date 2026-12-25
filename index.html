@@ -47,6 +47,7 @@ header{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;paddin
 #dist b{display:block;color:var(--ink);font-size:17px}
 #locate{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:9px 12px;font-size:14px;min-height:44px}
 #locate.on{border-color:var(--trail);color:var(--trail)}
+#locate:not(.on){border-color:var(--gold);color:var(--gold)}
 #sheet{background:var(--panel);border-top:1px solid var(--line);max-height:44dvh;overflow:auto;padding-bottom:env(safe-area-inset-bottom)}
 .tabs{display:flex;position:sticky;top:0;background:var(--panel);z-index:2;border-bottom:1px solid var(--line)}
 .tabs button{flex:1;background:none;border:0;padding:11px 4px;min-height:44px;color:var(--mute);font-weight:500;border-bottom:3px solid transparent;font-size:15px}
@@ -149,6 +150,11 @@ label.time input{font:inherit;font-size:16px;background:var(--panel2);color:var(
 .persona b{display:block;font-size:24px;color:var(--gold);line-height:1.1;margin-bottom:6px}
 .persona p{margin:6px 0;color:#eef1ff}
 #f-export textarea{width:100%;min-height:160px;font:13px/1.4 ui-monospace,monospace;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px}
+#rot{position:absolute;right:10px;top:14px;z-index:650;display:grid;gap:8px}
+#rot button{width:48px;height:48px;border-radius:50%;background:var(--panel);border:1px solid var(--line);color:var(--ink);display:grid;place-items:center;font-size:12px;font-weight:600;padding:0;box-shadow:0 2px 8px #0008}
+#needle{display:block;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:18px solid #ff5a5a;position:relative;transition:transform .15s}
+#needle:after{content:'';position:absolute;left:-7px;top:18px;border-left:7px solid transparent;border-right:7px solid transparent;border-top:18px solid #c9cff0}
+#compass.on{background:var(--trail);color:#06142b;border-color:#fff}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -163,6 +169,7 @@ label.time input{font:inherit;font-size:16px;background:var(--panel2);color:var(
   <div id="mapwrap">
     <div id="bar"><i></i></div>
     <div id="map" aria-label="Carte du parcours"></div>
+    <div id="rot"><button id="north" type="button" aria-label="Remettre le nord en haut"><span id="needle"></span></button><button id="compass" type="button" aria-pressed="false">Boussole</button></div>
     <div id="hud">
       <div id="dist"><b id="d-main">Touche Commencer</b><span id="d-sub">Ta position apparaîtra ici</span></div>
       <button id="musicbtn" type="button">♪ Musique</button>
@@ -199,6 +206,7 @@ label.time input{font:inherit;font-size:16px;background:var(--panel2);color:var(
         <li>Badges : +30 points chacun (kilomètres, îles, défis, scintillement de la tour Eiffel…).</li>
         <li>Garde l'écran allumé et la page ouverte : iPhone met le GPS en pause quand l'écran se verrouille. La page essaie de garder l'écran allumé.</li>
         <li>Pas de GPS ? Le bouton <b>J'y suis</b> valide l'étape à la main.</li>
+        <li>Rotation : tourne la carte avec deux doigts. <b>Boussole</b> fait tourner la carte avec toi, la flèche rouge remet le nord en haut.</li>
       </ul>
       <h3>Le parcours</h3>
       <p>Il évite le parvis de Notre-Dame, la rue de la Huchette et les Champs-Élysées. Il passe par l'arrière de Notre-Dame, l'intérieur de l'île Saint-Louis, la montagne Sainte-Geneviève (Panthéon), la place Saint-Sulpice, la place Dauphine et des rues calmes du 1er. Le musée du Louvre est fermé le 25 décembre (louvre.fr).</p>
@@ -258,6 +266,7 @@ label.time input{font:inherit;font-size:16px;background:var(--panel2);color:var(
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet-rotate@0.2.8/dist/leaflet-rotate-src.js"></script>
 <script>
 {
 const CP=[
@@ -370,7 +379,7 @@ const cnt=a=>a.filter(Boolean).length;
 const score=()=>cnt(S.done)*100+cnt(S.quest)*50+cnt(S.secret)*75+S.badges.length*30+Math.min(S.music.length,20)*10+Object.keys(S.moods).length*10;
 
 function init(){
-  map=L.map('map',{zoomControl:true,zoomSnap:.5,minZoom:12,maxZoom:19}).setView([48.8565,2.3445],15);
+  map=L.map('map',{zoomControl:true,zoomSnap:.5,minZoom:12,maxZoom:19,rotate:true,touchRotate:true,rotateControl:false,bearing:0}).setView([48.8565,2.3445],15);
   map.attributionControl.setPrefix('');
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
   ROUTE.forEach(p=>{
@@ -392,15 +401,19 @@ function init(){
     pins.push(m);
   });
   map.fitBounds(L.latLngBounds(LEGS.flat()),{padding:[20,20]});
-  map.on('dragstart',()=>{S.follow=false;$('locate').classList.remove('on')});
+  S.follow=true;
+  map.on('dragstart',()=>{S.follow=false;followUI()});
   document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.p)));
-  $('locate').addEventListener('click',()=>{if(gps.ok){S.follow=true;$('locate').classList.add('on');map.setView(gps.ll,17)}else{const i=S.view??nextIdx();if(i>=0)map.setView(CP[i].ll,17)}});
+  $('locate').addEventListener('click',()=>{if(gps.ok){S.follow=true;followUI();map.setView(gps.ll,Math.max(map.getZoom(),17))}else{const i=S.view??nextIdx();if(i>=0)map.setView(CP[i].ll,17)}});
   $('depart').value=S.depart;$('depart').addEventListener('input',e=>{S.depart=e.target.value;save();renderList()});
   $('go').addEventListener('click',()=>{if(!S.started)S.started=Date.now();save();$('start').hidden=true;unlockAudio();keepAwake();startGps();render()});
   $('reset').addEventListener('click',()=>{const b=$('reset');if(b.dataset.sure){const d=S.depart;S={started:Date.now(),finished:null,done:[],quest:[],secret:[],badges:[],trail:[],walked:0,music:[],moods:{},depart:d,tab:'now',view:null,follow:true};save();trailLine.setLatLngs([]);noteLayer.clearLayers();b.textContent='Recommencer la partie';delete b.dataset.sure;stars.forEach((m,i)=>m.setIcon(starIcon(i)));render();showTab('now');map.fitBounds(L.latLngBounds(LEGS.flat()),{padding:[20,20]})}else{b.dataset.sure=1;b.textContent='Toucher encore pour tout effacer'}});
   $('f-close').addEventListener('click',()=>$('finish').classList.remove('on'));
   noteLayer=L.layerGroup().addTo(map);S.music.forEach(addNoteMarker);
   $('musicbtn').addEventListener('click',()=>openMusic());
+  $('north').addEventListener('click',()=>{compassOff();setB(0)});
+  $('compass').addEventListener('click',()=>{if(compassOn)compassOff();else compassStart()});
+  map.on('rotate',showNeedle);showNeedle();
   $('m-close').addEventListener('click',closeMusic);
   $('m-q').addEventListener('input',onQuery);
   $('m-free').addEventListener('click',()=>{const q=$('m-q').value.trim();if(!q){$('m-q').focus();return}addTrack({name:q,artist:'',genre:'',art:'',dur:0})});
@@ -451,9 +464,9 @@ function startGps(){
 }
 function onPos(p){
   const ll=[p.coords.latitude,p.coords.longitude],acc=p.coords.accuracy||99;
-  gps={ok:true,state:'on',ll,acc};
-  if(!meMarker){meMarker=L.marker(ll,{interactive:false,zIndexOffset:1000,icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[20,20],iconAnchor:[10,10]})}).addTo(map);accCircle=L.circle(ll,{radius:acc,color:'#4da3ff',weight:1,fillOpacity:.08,interactive:false}).addTo(map);$('locate').classList.toggle('on',S.follow!==false);if(S.follow!==false)map.setView(ll,17)}
-  else{meMarker.setLatLng(ll);accCircle.setLatLng(ll).setRadius(acc);if(S.follow!==false)map.panTo(ll,{animate:true})}
+  gps={ok:true,state:'on',ll,acc};gpsHeading(p.coords);
+  if(!meMarker){meMarker=L.marker(ll,{interactive:false,zIndexOffset:1000,icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[20,20],iconAnchor:[10,10]})}).addTo(map);accCircle=L.circle(ll,{radius:acc,color:'#4da3ff',weight:1,fillOpacity:.08,interactive:false}).addTo(map);followUI();if(S.follow!==false)map.setView(ll,17)}
+  else{meMarker.setLatLng(ll);accCircle.setLatLng(ll).setRadius(acc);if(S.follow!==false)map.panTo(ll,{animate:true,duration:.5})}
   if(S.started&&!S.finished&&acc<=50){
     const last=S.trail[S.trail.length-1];
     if(!last){S.trail.push([+ll[0].toFixed(6),+ll[1].toFixed(6),Date.now()]);trailLine.addLatLng(ll)}
@@ -589,6 +602,32 @@ function step(){
   parts.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;p.life--;cx.save();cx.translate(p.x*d,p.y*d);cx.rotate(p.a);cx.globalAlpha=Math.min(1,p.life/40);cx.fillStyle=p.c;cx.fillRect(-p.r*d/2,-p.r*d/4,p.r*d,p.r*d/2);cx.restore()});
   raf=parts.length?requestAnimationFrame(step):0;if(!raf)cx.clearRect(0,0,fx.width,fx.height);
 }
+function followUI(){const b=$('locate');const on=S.follow!==false&&gps.ok;b.classList.toggle('on',on);b.textContent=on?'Suivi actif':(S.follow===false?'Recentrer':'Me suivre')}
+/* rotation */
+let compassOn=false,lastHead=null,gpsHead=null;
+const canRot=()=>map&&typeof map.setBearing==='function';
+function setB(b){if(canRot()){try{map.setBearing(((b%360)+360)%360)}catch(e){}}showNeedle()}
+function showNeedle(){const b=canRot()&&map.getBearing?map.getBearing():0;$('needle').style.transform='rotate('+(b||0)+'deg)'}
+function onOrient(e){
+  let h=null;
+  if(typeof e.webkitCompassHeading==='number'&&!isNaN(e.webkitCompassHeading))h=e.webkitCompassHeading;
+  else if(e.absolute&&typeof e.alpha==='number')h=360-e.alpha;
+  if(h==null)return;
+  const so=(screen.orientation&&screen.orientation.angle)||window.orientation||0;h=(h+so+360)%360;
+  if(lastHead!=null){let d=h-lastHead;if(d>180)d-=360;if(d<-180)d+=360;if(Math.abs(d)<2)return;h=(lastHead+d*.5+360)%360}
+  lastHead=h;setB(360-h);
+}
+async function compassStart(){
+  if(!canRot()){toast('Rotation indisponible sur ce navigateur');return}
+  try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')throw 0}}
+  catch(e){compassOn=true;$('compass').classList.add('on');$('compass').setAttribute('aria-pressed','true');toast('Boussole refusée : la carte suit ta direction de marche (GPS)');return}
+  compassOn=true;lastHead=null;S.follow=true;followUI();if(gps.ok)map.setView(gps.ll,Math.max(map.getZoom(),17));$('compass').classList.add('on');$('compass').setAttribute('aria-pressed','true');
+  addEventListener('deviceorientationabsolute',onOrient);addEventListener('deviceorientation',onOrient);
+  if(map.touchRotate)map.touchRotate.disable();
+  toast('Boussole : la carte tourne avec toi');
+}
+function compassOff(){compassOn=false;removeEventListener('deviceorientationabsolute',onOrient);removeEventListener('deviceorientation',onOrient);$('compass').classList.remove('on');$('compass').setAttribute('aria-pressed','false');if(map&&map.touchRotate)map.touchRotate.enable()}
+function gpsHeading(c){if(compassOn&&lastHead==null&&typeof c.heading==='number'&&!isNaN(c.heading)&&(c.speed||0)>.6){gpsHead=c.heading;setB(360-c.heading)}}
 /* music + mood */
 const MOODS=[{id:'melan',n:'Mélancolique',v:1,c:'#7d8cff'},{id:'nost',n:'Nostalgique',v:2,c:'#b18cff'},{id:'calme',n:'Calme',v:3,c:'#4da3ff'},{id:'joy',n:'Joyeux',v:4,c:'#ffc542'},{id:'nrg',n:'Énergique',v:5,c:'#ff6b6b'}];
 const moodOf=id=>MOODS.find(m=>m.id===id);
