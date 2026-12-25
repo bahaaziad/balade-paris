@@ -160,7 +160,7 @@ label.time input{font:inherit;font-size:16px;background:var(--panel2);color:var(
       <h3>Comment jouer</h3>
       <ul>
         <li>Autorise la localisation : ton point bleu avance et laisse une traînée bleue derrière toi.</li>
-        <li>Une étape se valide toute seule à moins de 40 m : +100 points, confettis et son. Le tronçon passe au vert.</li>
+        <li>Une étape se valide toute seule à moins de 60 m : +100 points, confettis et son. Le tronçon passe au vert.</li>
         <li>Coche le défi de chaque étape : +50 points.</li>
         <li>Losanges violets : lieux secrets, +75 points.</li>
         <li>Badges : +30 points chacun (kilomètres, îles, défis, scintillement de la tour Eiffel…).</li>
@@ -217,9 +217,9 @@ const CP=[
  {n:'Tour Saint-Jacques',a:'Tour Saint-Jacques, Paris',ll:[48.8580,2.3488],
   t:"Le clocher gothique, seul reste de l'église Saint-Jacques-de-la-Boucherie, d'où partaient des pèlerins vers Compostelle.",
   q:"Trouve la statue de Pascal au pied de la tour.",qs:"Il y a mené des expériences sur la pression de l'air."},
- {n:'Rue des Chantres',a:'Rue des Chantres, 75004 Paris',ll:[48.8543,2.3500],
-  t:"On passe derrière Notre-Dame par l'ancien quartier des chanoines : rue des Ursins, rue des Chantres. Des ruelles étroites, presque vides le soir.",
-  q:"Descends la rue des Chantres jusqu'au quai et regarde la Seine.",qs:"Le parvis, lui, est de l'autre côté : on l'évite."},
+ {n:'Rue Chanoinesse',a:'Rue Chanoinesse, 75004 Paris',ll:[48.85363,2.35093],
+  t:"On passe derrière Notre-Dame par l'ancien quartier des chanoines : rue Chanoinesse, rue des Ursins, rue des Chantres. Des ruelles étroites, presque vides le soir.",
+  q:"Trouve la petite rue des Chantres qui descend vers le quai.",qs:"Le parvis, lui, est de l'autre côté : on l'évite."},
  {n:'Pont Saint-Louis',a:'Pont Saint-Louis, Paris',ll:[48.8528,2.3528],
   t:"Le petit pont entre les deux îles. Retourne-toi : le chevet de Notre-Dame, ses arcs-boutants et sa flèche reconstruite.",
   q:"Prends la photo du chevet éclairé.",qs:"La plus belle vue de Notre-Dame sans la foule du parvis."},
@@ -251,8 +251,8 @@ const CP=[
 const START={n:'Châtelet–Les Halles',ll:[48.8616,2.3470]};
 const LEGS=[
  [[48.8616,2.3470],[48.8600,2.3480],[48.8588,2.3478],[48.8582,2.3482],[48.8580,2.3488]],
- [[48.8580,2.3488],[48.8572,2.3490],[48.8565,2.3488],[48.8554,2.3483],[48.8550,2.3492],[48.8545,2.3497],[48.8543,2.3500]],
- [[48.8543,2.3500],[48.8540,2.3505],[48.8536,2.3515],[48.8531,2.3524],[48.8528,2.3528]],
+ [[48.8580,2.3488],[48.8572,2.3490],[48.8565,2.3488],[48.8554,2.3483],[48.8550,2.3492],[48.8545,2.3497],[48.85363,2.35093]],
+ [[48.85363,2.35093],[48.8540,2.3505],[48.8536,2.3515],[48.8531,2.3524],[48.8528,2.3528]],
  [[48.8528,2.3528],[48.8524,2.3536],[48.8521,2.3548],[48.8518,2.3560],[48.8516,2.3571]],
  [[48.8516,2.3571],[48.8518,2.3557],[48.8513,2.3553],[48.8507,2.3548],[48.8504,2.3546]],
  [[48.8504,2.3546],[48.8505,2.3535],[48.8511,2.3512],[48.8516,2.3495],[48.8520,2.3480],[48.8520,2.3472],[48.8517,2.3468]],
@@ -284,7 +284,7 @@ const BADGES=[
  {id:'all',n:'Paris by night',d:'Valider les 11 étapes'},
  {id:'perfect',n:'Sans faute',d:'Relever les 11 défis'}
 ];
-const SPEED=75,PAUSE=3,UNLOCK=40,SECRET_R=35,KEY='balade-noel-2026-v2';
+const SPEED=75,PAUSE=3,UNLOCK=60,SECRET_R=35,KEY='balade-noel-2026-v2';
 const R=6371000,rad=x=>x*Math.PI/180;
 const hav=(a,b)=>{const dl=rad(b[0]-a[0]),dn=rad(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 const len=p=>p.slice(1).reduce((s,q,i)=>s+hav(p[i],q),0);
@@ -350,7 +350,7 @@ function link(from,to){return 'https://maps.apple.com/directions?source='+encode
 
 /* route snapped to real streets (OSM foot router), cached */
 async function loadRoutes(){
-  let cache=null;try{cache=JSON.parse(localStorage.getItem('balade-routes-v2')||'null')}catch(e){}
+  let cache=null;try{cache=JSON.parse(localStorage.getItem('balade-routes-v3')||'null')}catch(e){}
   if(cache&&cache.length===LEGS.length){ROUTE=cache;applyRoutes();return}
   try{
     const out=[];
@@ -365,7 +365,7 @@ async function loadRoutes(){
       const L0=len(g);if(L0>len(LEGS[i])*2.2+300)throw 0;
       out.push(g);
     }
-    ROUTE=out;try{localStorage.setItem('balade-routes-v2',JSON.stringify(out))}catch(e){}
+    ROUTE=out;try{localStorage.setItem('balade-routes-v3',JSON.stringify(out))}catch(e){}
     applyRoutes();
   }catch(e){/* keep drawn lines */}
 }
