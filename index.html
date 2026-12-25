@@ -182,7 +182,7 @@ label.time input{font:inherit;font-size:16px;background:var(--panel2);color:var(
 
 <div id="start">
   <div class="card">
-    <div class="kicker">Ce soir · environ 5,5 km</div>
+    <div class="kicker">Ce soir · environ 6 km</div>
     <h2>Le jeu de piste de Noël</h2>
     <p>Onze étapes dans des rues calmes, la Seine de nuit, des lieux secrets et des badges.</p>
     <ul>
@@ -264,7 +264,7 @@ const LEGS=[
 ];
 const TAIL=[[48.8634,2.3451],[48.8626,2.3460],[48.8620,2.3465]];
 
-const VIA={5:[[48.8536,2.3446]]};
+const VIA={6:[[48.8536,2.3446]]};
 const SECRETS=[
  {n:'Berthillon',ll:[48.8517,2.3566],t:"Le glacier le plus connu de Paris, rue Saint-Louis-en-l'Île."},
  {n:'Shakespeare and Company',ll:[48.8526,2.3471],t:"La librairie anglophone face à Notre-Dame, rue de la Bûcherie."},
@@ -350,7 +350,7 @@ function link(from,to){return 'https://maps.apple.com/directions?source='+encode
 
 /* route snapped to real streets (OSM foot router), cached */
 async function loadRoutes(){
-  let cache=null;try{cache=JSON.parse(localStorage.getItem('balade-routes-v1')||'null')}catch(e){}
+  let cache=null;try{cache=JSON.parse(localStorage.getItem('balade-routes-v2')||'null')}catch(e){}
   if(cache&&cache.length===LEGS.length){ROUTE=cache;applyRoutes();return}
   try{
     const out=[];
@@ -365,7 +365,7 @@ async function loadRoutes(){
       const L0=len(g);if(L0>len(LEGS[i])*2.2+300)throw 0;
       out.push(g);
     }
-    ROUTE=out;try{localStorage.setItem('balade-routes-v1',JSON.stringify(out))}catch(e){}
+    ROUTE=out;try{localStorage.setItem('balade-routes-v2',JSON.stringify(out))}catch(e){}
     applyRoutes();
   }catch(e){/* keep drawn lines */}
 }
