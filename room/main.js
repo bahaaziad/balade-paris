@@ -5,11 +5,11 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { buildRoom, XW, ZD, H } from './world.js?v=6';
-import { Character } from './character.js?v=6';
-import { Lighting, codeToLook, HOME } from './sky.js?v=6';
-import { StatusHub, PLAN, LABELS } from './status.js?v=6';
-import { Music } from './music.js?v=6';
+import { buildRoom, XW, ZD, H } from './world.js?v=7';
+import { Character } from './character.js?v=7';
+import { Lighting, codeToLook, HOME } from './sky.js?v=7';
+import { StatusHub, PLAN, LABELS } from './status.js?v=7';
+import { Music } from './music.js?v=7';
 
 {
   const $ = (id) => document.getElementById(id);

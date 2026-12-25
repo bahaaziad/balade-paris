@@ -3,7 +3,7 @@
 // +z is the French window wall, -z the entrance wall, -x the desk wall, +x the bed wall.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import * as T from './tex.js?v=6';
+import * as T from './tex.js?v=7';
 
 export const XW = 1.7, ZD = 3.235, H = 2.47, WT = 0.14, SLAB = 0.14;
 export const WIN = { x0: -0.99, x1: 0.56, y0: 0.0, y1: 2.2 };

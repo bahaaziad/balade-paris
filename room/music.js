@@ -11,9 +11,9 @@ import * as THREE from 'three';
 // Records on the bed shelves, by slot (as seen from the room, left to right):
 // bottom shelf: MAYHEM, petal, 21; top shelf: eternal sunshine, thank u, next.
 // Slots run from the window side to the wall, so the lists below are in that order.
-export const VINYLS = ['Adele 21', 'Ariana Grande petal', 'Lady Gaga MAYHEM', 'Ariana Grande thank u, next', 'Ariana Grande eternal sunshine'];
+export const VINYLS = [['Adele', '21'], ['Ariana Grande', 'petal'], ['Lady Gaga', 'MAYHEM'], ['Ariana Grande', 'thank u, next'], ['Ariana Grande', 'eternal sunshine']];
 // Leaning diagonally between the record player and the wall.
-export const DESK_VINYL = 'Ariana Grande Positions';
+export const DESK_VINYL = ['Ariana Grande', 'Positions'];
 
 function itunes(term, entity = 'album') {
   return new Promise((res, rej) => {
@@ -22,7 +22,7 @@ function itunes(term, entity = 'album') {
     const to = setTimeout(() => { done(); rej(new Error('timeout')); }, 8000);
     window[cb] = (d) => { done(); res((d && d.results) || []); };
     s.onerror = () => { done(); rej(new Error('blocked')); };
-    s.src = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=${entity}&limit=1&country=FR&callback=${cb}`;
+    s.src = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=${entity}&limit=${entity === 'album' ? 25 : 1}&country=FR&callback=${cb}`;
     document.body.appendChild(s);
   });
 }
@@ -37,6 +37,20 @@ function coverTexture(url) {
     img.src = url;
   });
   cache.set(url, p); return p;
+}
+// Find one album by its artist and title: the search alone can return a single or a collaboration
+// (it once gave "Save Your Tears" for "thank u, next"), so match both names and prefer the plain album.
+const norm = (s) => (s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, ' ').trim();
+async function albumCover([artist, album]) {
+  try {
+    const rs = await itunes(`${artist} ${album}`, 'album');
+    const a = norm(artist), t = norm(album);
+    const ok = rs.filter((r) => norm(r.artistName).includes(a) && norm(r.collectionName).startsWith(t));
+    const score = (r) => (norm(r.collectionName) === t ? 0 : 1) + (/single|remix|live/i.test(r.collectionName) ? 2 : 0) + (r.collectionExplicitness === 'cleaned' ? .5 : 0);
+    ok.sort((x, y) => score(x) - score(y));
+    const r = ok[0]; if (!r) return null;
+    return { url: bigArt(r.artworkUrl100), title: r.collectionName, artist: r.artistName };
+  } catch { return null; }
 }
 async function coverFor(term, entity) {
   try { const r = await itunes(term, entity); const a = r[0]; if (!a) return null; return { url: bigArt(a.artworkUrl100), title: a.collectionName || a.trackName, artist: a.artistName }; }
@@ -74,10 +88,10 @@ export class Music {
     const sl = this.world.shelfSleeves || [];
     this.cov = { found: 0, shown: 0, total: Math.min(sl.length, VINYLS.length) + 1, done: false };
     for (let i = 0; i < sl.length && i < VINYLS.length; i++) {
-      const c = await coverFor(VINYLS[i], 'album'); if (!c) { this.report(); continue; }
+      const c = await albumCover(VINYLS[i]); if (!c) { this.report(); continue; }
       this.cov.found++; const t = await coverTexture(c.url); if (t) { this.cov.shown++; applyCover(sl[i], t); } this.report();
     }
-    const d = await coverFor(DESK_VINYL, 'album');
+    const d = await albumCover(DESK_VINYL);
     if (d) { this.cov.found++; const t = await coverTexture(d.url); if (t) { this.cov.shown++; applyCover(this.world.deskSleeve, t); } }
     this.cov.done = true; this.report();
   }

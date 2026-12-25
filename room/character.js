@@ -1,7 +1,7 @@
 // The little resident: a dark plush creature with two white eyes.
 // Procedural animation: walk, work (typing at the desk), rest (reading at the table), sleep (in bed), idle.
 import * as THREE from 'three';
-import * as T from './tex.js?v=6';
+import * as T from './tex.js?v=7';
 
 const SCALE = 1.08, LEG_Y = .135;
 const ease = (t) => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
