@@ -11,18 +11,21 @@ import * as THREE from 'three';
 // Records on the bed shelves, by slot (as seen from the room, left to right):
 // bottom shelf: MAYHEM, petal, 21; top shelf: eternal sunshine, thank u, next.
 // Slots run from the window side to the wall, so the lists below are in that order.
-export const VINYLS = [['Adele', '21'], ['Ariana Grande', 'petal'], ['Lady Gaga', 'MAYHEM'], ['Ariana Grande', 'thank u, next'], ['Ariana Grande', 'eternal sunshine']];
+// Each record: [artist, album, Apple album ids] — the ids (from music.apple.com) make the lookup exact; the search is the fallback.
+export const VINYLS = [['Adele', '21', [1544491232, 403037872]], ['Ariana Grande', 'petal', [1895420989]], ['Lady Gaga', 'MAYHEM', [1792666546]], ['Ariana Grande', 'thank u, next', [1450330588]], ['Ariana Grande', 'eternal sunshine', [1725877944]]];
 // Leaning diagonally between the record player and the wall.
-export const DESK_VINYL = ['Ariana Grande', 'Positions'];
+export const DESK_VINYL = ['Ariana Grande', 'Positions', [1537476578]];
 
-function itunes(term, entity = 'album') {
+const itunes = (term, entity = 'album', country = 'FR') => jsonp(`https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=${entity}&limit=${entity === 'album' ? 50 : 1}&country=${country}`);
+const lookup = (id, country) => jsonp(`https://itunes.apple.com/lookup?id=${id}&country=${country}`);
+function jsonp(url) {
   return new Promise((res, rej) => {
     const cb = 'itcb' + Date.now() + Math.floor(Math.random() * 1e5), s = document.createElement('script');
     const done = () => { try { delete window[cb]; } catch { window[cb] = undefined; } s.remove(); clearTimeout(to); };
     const to = setTimeout(() => { done(); rej(new Error('timeout')); }, 8000);
     window[cb] = (d) => { done(); res((d && d.results) || []); };
     s.onerror = () => { done(); rej(new Error('blocked')); };
-    s.src = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=${entity}&limit=${entity === 'album' ? 25 : 1}&country=FR&callback=${cb}`;
+    s.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cb;
     document.body.appendChild(s);
   });
 }
@@ -40,17 +43,24 @@ function coverTexture(url) {
 }
 // Find one album by its artist and title: the search alone can return a single or a collaboration
 // (it once gave "Save Your Tears" for "thank u, next"), so match both names and prefer the plain album.
-const norm = (s) => (s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, ' ').trim();
-async function albumCover([artist, album]) {
-  try {
-    const rs = await itunes(`${artist} ${album}`, 'album');
-    const a = norm(artist), t = norm(album);
-    const ok = rs.filter((r) => norm(r.artistName).includes(a) && norm(r.collectionName).startsWith(t));
-    const score = (r) => (norm(r.collectionName) === t ? 0 : 1) + (/single|remix|live/i.test(r.collectionName) ? 2 : 0) + (r.collectionExplicitness === 'cleaned' ? .5 : 0);
-    ok.sort((x, y) => score(x) - score(y));
-    const r = ok[0]; if (!r) return null;
-    return { url: bigArt(r.artworkUrl100), title: r.collectionName, artist: r.artistName };
-  } catch { return null; }
+const norm = (s) => (s || '').toLowerCase().normalize('NFKD').replace(/[\u2018\u2019\u201a]/g, "'").replace(/\s*[-–]\s*(single|ep)$/i, '').replace(/[^a-z0-9]+/g, ' ').trim();
+async function albumCover([artist, album, ids = []]) {
+  const pack = (r) => ({ url: bigArt(r.artworkUrl100), title: r.collectionName, artist: r.artistName });
+  // 1. exact: Apple album id, French store then US store
+  for (const id of ids) for (const c of ['FR', 'US']) {
+    try { const r = (await lookup(id, c)).find((x) => x.artworkUrl100); if (r) return pack(r); } catch {}
+  }
+  // 2. search by artist + title, keep albums by that artist whose title contains the target, plain album first
+  const a = norm(artist), t = norm(album);
+  for (const c of ['FR', 'US']) {
+    try {
+      const rs = (await itunes(`${artist} ${album}`, 'album', c)).filter((r) => norm(r.artistName).includes(a) && norm(r.collectionName).includes(t));
+      const score = (r) => (norm(r.collectionName) === t ? 0 : norm(r.collectionName).startsWith(t) ? 1 : 2) + (/single|remix|live|video/i.test(r.collectionName) ? 3 : 0);
+      rs.sort((x, y) => score(x) - score(y));
+      if (rs[0]) return pack(rs[0]);
+    } catch {}
+  }
+  return null;
 }
 async function coverFor(term, entity) {
   try { const r = await itunes(term, entity); const a = r[0]; if (!a) return null; return { url: bigArt(a.artworkUrl100), title: a.collectionName || a.trackName, artist: a.artistName }; }
@@ -79,20 +89,21 @@ export class Music {
   get playing() { return !!(this.now && Date.now() - this.now.at < 90 * 60000); }
   report() {
     const el = document.getElementById('covInfo'); if (!el) return;
-    const { found, shown, total } = this.cov;
-    el.textContent = shown === total ? `all ${total} showing`
-      : found === 0 && this.cov.done ? 'Apple\'s catalogue did not answer'
-        : `${shown} of ${total} showing` + (found > shown ? ' (images blocked)' : '');
+    const { shown, total, names } = this.cov;
+    const miss = names.filter((n) => !n.ok).map((n) => n.name);
+    el.textContent = !this.cov.done ? `${shown} of ${total}…` : shown === total ? `all ${total} showing` : `${shown} of ${total}; missing: ${miss.join(', ')}`;
   }
   async loadShelves() {
     const sl = this.world.shelfSleeves || [];
-    this.cov = { found: 0, shown: 0, total: Math.min(sl.length, VINYLS.length) + 1, done: false };
+    this.cov = { found: 0, shown: 0, total: Math.min(sl.length, VINYLS.length) + 1, done: false, names: [] };
     for (let i = 0; i < sl.length && i < VINYLS.length; i++) {
-      const c = await albumCover(VINYLS[i]); if (!c) { this.report(); continue; }
-      this.cov.found++; const t = await coverTexture(c.url); if (t) { this.cov.shown++; applyCover(sl[i], t); } this.report();
+      const c = await albumCover(VINYLS[i]); const t = c && await coverTexture(c.url);
+      if (t) { this.cov.shown++; applyCover(sl[i], t); }
+      this.cov.names.push({ name: VINYLS[i][1], ok: !!t }); this.report();
     }
     const d = await albumCover(DESK_VINYL);
-    if (d) { this.cov.found++; const t = await coverTexture(d.url); if (t) { this.cov.shown++; applyCover(this.world.deskSleeve, t); } }
+    const dt = d && await coverTexture(d.url); if (dt) { this.cov.shown++; applyCover(this.world.deskSleeve, dt); }
+    this.cov.names.push({ name: DESK_VINYL[1], ok: !!dt });
     this.cov.done = true; this.report();
   }
   async loadNowPlaying() {
