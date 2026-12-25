@@ -340,12 +340,12 @@ export function buildRoom(isMobile) {
   const scr = mesh(new THREE.PlaneGeometry(.3, .19), M.screen, 0, .0045, .11, { cast: false }); scr.rotation.x = -Math.PI / 2; lid.add(scr);
   out.screen = M.screen;
   // record player at the window end of the desk, with a sleeve leaning on it
-  const rp = new THREE.Group(); rp.position.set(-.8, .755, 2.98); desk.add(rp);
+  const rp = new THREE.Group(); rp.position.set(-.8, .755, 2.86); desk.add(rp);
   rp.add(rbox(.42, .1, .34, .012, M.walnut, 0, .05, 0));
   const plat = new THREE.Group(); plat.position.set(0, .106, 0); rp.add(plat); out.platter = plat;
   plat.add(cyl(.145, .145, .012, M.black, 0, 0, 0, 40)); out.recordLabel = cyl(.045, .045, .014, M.sleeve[2], 0, .002, 0, 24); plat.add(out.recordLabel);
   rp.add(boxMM(.14, .1, -.05, .155, .12, .1, M.steel));
-  const lean = boxMM(-.155, .755, 2.99, .155, 1.065, 3.0, M.sleeve[1]); lean.position.x = -.8; lean.rotation.x = -.15; lean.position.z = ZD - .1; desk.add(lean); out.deskSleeve = lean;
+  const lean = boxMM(-.155, .755, 2.99, .155, 1.065, 3.0, M.sleeve[1]); lean.position.set(-.82, .915, 3.12); lean.rotation.set(-.2, .55, 0, 'YXZ'); desk.add(lean); out.deskSleeve = lean;
   desk.add(cyl(.035, .035, .16, M.black, -.68, .835, 2.2, 16)); // thermos
   desk.add(rbox(.07, .13, .04, .005, M.sleeve[3], -.7, .82, 2.33));
   // white plastic armchair between the desk and the wall

@@ -8,8 +8,12 @@
 import * as THREE from 'three';
 
 // Albums on the bed shelves, left to right, bottom shelf first. Edit freely: "artist album".
-// Bottom shelf: three you own (from your photos and your order). The top shelf stays plain until you add more here.
-export const VINYLS = ['Ariana Grande eternal sunshine', 'Ariana Grande Positions', 'Adele 21'];
+// Records on the bed shelves, by slot (as seen from the room, left to right):
+// bottom shelf: MAYHEM, petal, 21; top shelf: eternal sunshine, thank u, next.
+// Slots run from the window side to the wall, so the lists below are in that order.
+export const VINYLS = ['Adele 21', 'Ariana Grande petal', 'Lady Gaga MAYHEM', 'Ariana Grande thank u, next', 'Ariana Grande eternal sunshine'];
+// Leaning diagonally between the record player and the wall.
+export const DESK_VINYL = 'Ariana Grande Positions';
 
 function itunes(term, entity = 'album') {
   return new Promise((res, rej) => {
@@ -65,6 +69,8 @@ export class Music {
       const c = await coverFor(VINYLS[i], 'album'); if (!c) continue;
       applyCover(sl[i], await coverTexture(c.url));
     }
+    const d = await coverFor(DESK_VINYL, 'album');
+    if (d) applyCover(this.world.deskSleeve, await coverTexture(d.url));
   }
   async loadNowPlaying() {
     const chip = document.getElementById('np');
@@ -75,7 +81,7 @@ export class Music {
     if (!c) return;
     if (chip) { const im = chip.querySelector('img'); im.src = c.url; im.hidden = false; }
     const t = await coverTexture(c.url);
-    if (t) { applyCover(this.world.deskSleeve, t); this.world.recordLabel.material = new THREE.MeshStandardMaterial({ map: t, roughness: .6 }); }
+    if (t) { this.world.recordLabel.material = new THREE.MeshStandardMaterial({ map: t, roughness: .6 }); }
   }
   update(dt) {
     const pl = this.world.platter; if (!pl) return;
