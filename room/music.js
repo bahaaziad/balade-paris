@@ -63,14 +63,23 @@ export class Music {
     this.loadNowPlaying();
   }
   get playing() { return !!(this.now && Date.now() - this.now.at < 90 * 60000); }
+  report() {
+    const el = document.getElementById('covInfo'); if (!el) return;
+    const { found, shown, total } = this.cov;
+    el.textContent = shown === total ? `all ${total} showing`
+      : found === 0 && this.cov.done ? 'Apple\'s catalogue did not answer'
+        : `${shown} of ${total} showing` + (found > shown ? ' (images blocked)' : '');
+  }
   async loadShelves() {
     const sl = this.world.shelfSleeves || [];
+    this.cov = { found: 0, shown: 0, total: Math.min(sl.length, VINYLS.length) + 1, done: false };
     for (let i = 0; i < sl.length && i < VINYLS.length; i++) {
-      const c = await coverFor(VINYLS[i], 'album'); if (!c) continue;
-      applyCover(sl[i], await coverTexture(c.url));
+      const c = await coverFor(VINYLS[i], 'album'); if (!c) { this.report(); continue; }
+      this.cov.found++; const t = await coverTexture(c.url); if (t) { this.cov.shown++; applyCover(sl[i], t); } this.report();
     }
     const d = await coverFor(DESK_VINYL, 'album');
-    if (d) applyCover(this.world.deskSleeve, await coverTexture(d.url));
+    if (d) { this.cov.found++; const t = await coverTexture(d.url); if (t) { this.cov.shown++; applyCover(this.world.deskSleeve, t); } }
+    this.cov.done = true; this.report();
   }
   async loadNowPlaying() {
     const chip = document.getElementById('np');

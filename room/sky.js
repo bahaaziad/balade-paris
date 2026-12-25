@@ -1,7 +1,7 @@
 // Sun position, weather and lighting for the room.
 import * as THREE from 'three';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
-import { XW, ZD, H, WIN } from './world.js';
+import { XW, ZD, H, WIN } from './world.js?v=6';
 
 export const HOME = { lat: 48.862, lon: 2.509 }; // Neuilly-Plaisance
 // Direction the French window faces, in degrees from north (clockwise). Not in the scan: a guess (south-south-west).
