@@ -118,6 +118,37 @@ label.time input{font:inherit;font-size:16px;background:var(--panel2);color:var(
 #start h2{font-size:34px;line-height:1.05;margin:0 0 8px}
 #start p{color:#d6dbf5;margin:6px 0}
 #start ul{margin:6px 0;padding-inline-start:18px;color:#d6dbf5;font-size:15px}
+#musicbtn{background:#2b1f52;border:1px solid #b18cff;color:#e7dcff;border-radius:14px;padding:9px 12px;font-size:14px;min-height:44px;font-weight:600}
+.mnote{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#ff6bb5;color:#2a0018;font-weight:700;font-size:15px;border:2px solid #fff;box-shadow:0 0 12px #ff6bb5}
+#music{position:fixed;inset:0;z-index:2600;background:#0a0e1cd0;display:grid;place-items:end center;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+#music[hidden]{display:none}
+#music .card{width:100%;max-width:520px;max-height:86dvh;overflow:auto;background:var(--panel);border:1px solid #b18cff;border-radius:20px;padding:16px}
+#music h3{margin:0 0 4px;font-size:22px}
+#music input[type=search]{width:100%;font:inherit;font-size:16px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;margin:8px 0}
+.moods{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.moods button{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:7px 12px;font-size:14px;min-height:40px;display:inline-flex;gap:6px;align-items:center}
+.moods button i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.moods button[aria-pressed=true]{border-color:var(--ink);background:#2a3463;font-weight:600}
+.res{display:grid;gap:6px;margin:6px 0}
+.res button{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:center;text-align:start;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:6px;min-height:56px}
+.res img,.res .noart{width:48px;height:48px;border-radius:8px;object-fit:cover;background:#283160}
+.res b{display:block;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res small{color:var(--mute);font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tracks{display:grid;gap:6px;text-align:start;margin:8px 0}
+.tracks div{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;background:#ffffff0d;border-radius:12px;padding:6px}
+.tracks img,.tracks .noart{width:44px;height:44px;border-radius:8px;object-fit:cover;background:#283160}
+.tracks b{display:block;font-size:14px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tracks small{color:var(--mute);font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tracks em{font-style:normal;font-size:12px;color:var(--gold)}
+.sec{text-align:start;margin:22px 0 6px}
+.sec h3{font-size:20px;margin:0 0 6px;color:var(--ink)}
+.pace{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin:4px 0}
+.pace div{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--trail),#9fd0ff)}
+.pace b{color:var(--ink);font-weight:500;text-align:end}
+.persona{background:linear-gradient(160deg,#3a2c08,#2a2160);border:1px solid var(--gold);border-radius:18px;padding:14px;text-align:start}
+.persona b{display:block;font-size:24px;color:var(--gold);line-height:1.1;margin-bottom:6px}
+.persona p{margin:6px 0;color:#eef1ff}
+#f-export textarea{width:100%;min-height:160px;font:13px/1.4 ui-monospace,monospace;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -134,6 +165,7 @@ label.time input{font:inherit;font-size:16px;background:var(--panel2);color:var(
     <div id="map" aria-label="Carte du parcours"></div>
     <div id="hud">
       <div id="dist"><b id="d-main">Touche Commencer</b><span id="d-sub">Ta position apparaîtra ici</span></div>
+      <button id="musicbtn" type="button">♪ Musique</button>
       <button id="locate" type="button">Me suivre</button>
     </div>
   </div>
@@ -155,6 +187,7 @@ label.time input{font:inherit;font-size:16px;background:var(--panel2);color:var(
       <h3 style="margin:18px 0 6px">Lieux secrets <span id="sec-count" style="color:var(--mute);font-weight:400"></span></h3>
       <p class="note" style="margin-top:0">Les losanges violets sur la carte cachent des lieux bonus près du parcours. Passe à moins de 35 m pour les débloquer : +75 points chacun.</p>
       <ul class="secrets" id="secrets"></ul>
+      <div class="row"><button class="btn" id="seeBilan" type="button">Voir mon bilan et mon analyse</button></div>
     </section>
     <section class="pane info" id="p-info" hidden>
       <h3>Comment jouer</h3>
@@ -179,6 +212,15 @@ label.time input{font:inherit;font-size:16px;background:var(--panel2);color:var(
 <canvas id="fx"></canvas>
 <div id="celebrate"><div><b id="c-title">Étape validée</b><span id="c-sub">+100</span></div></div>
 <div id="toast"></div>
+<div id="music" hidden role="dialog" aria-label="Ce que j'écoute"><div class="card">
+  <h3>Ce que j'écoute</h3>
+  <p class="note" style="margin:0">Choisis ton mood, puis cherche le morceau. Il s'ajoute à ta bande-son, à l'endroit où tu es.</p>
+  <div class="moods" id="m-moods"></div>
+  <input type="search" id="m-q" placeholder="Titre ou artiste" autocomplete="off" enterkeyhint="search">
+  <div class="res" id="m-res"></div>
+  <div class="row"><button class="btn" id="m-free" type="button">Ajouter tel quel</button><button class="btn ghost" id="m-close" type="button">Fermer</button></div>
+  <p class="note">Recherche dans le catalogue public d'Apple (iTunes). La page ne peut pas lire ton historique Apple Music : c'est toi qui ajoutes les morceaux.</p>
+</div></div>
 
 <div id="start">
   <div class="card">
@@ -196,8 +238,8 @@ label.time input{font:inherit;font-size:16px;background:var(--panel2);color:var(
 </div>
 
 <div id="finish"><div class="card">
-  <div class="kicker">Parcours terminé</div>
-  <h2>Paris est à toi ce soir</h2>
+  <div class="kicker" id="f-kick">Parcours terminé</div>
+  <h2 id="f-title">Paris est à toi ce soir</h2>
   <div class="big">
     <div><b id="f-score">0</b><span>points</span></div>
     <div><b id="f-km">0</b><span>km marchés</span></div>
@@ -206,6 +248,11 @@ label.time input{font:inherit;font-size:16px;background:var(--panel2);color:var(
   <svg id="f-map" viewBox="0 0 400 260" role="img" aria-label="Ton trajet"></svg>
   <div id="f-badges"></div>
   <p id="f-msg" style="color:#d6dbf5"></p>
+  <div class="sec"><h3>Ta personnalité de marcheur</h3><div class="persona" id="f-persona"></div><p class="note">Analyse calculée par la page avec des règles simples, pas par une IA. Pour une vraie analyse, exporte ta balade pour Claude.</p></div>
+  <div class="sec"><h3>Ta bande-son</h3><div class="tracks" id="f-tracks"></div></div>
+  <div class="sec"><h3>Ton mood le long du parcours</h3><svg id="f-mood" viewBox="0 0 400 170" style="width:100%;height:auto;background:#0d1328;border-radius:14px;border:1px solid var(--line)"></svg></div>
+  <div class="sec"><h3>Ton rythme</h3><div id="f-pace"></div></div>
+  <div class="sec" id="f-export"><div class="row"><button class="btn main" id="f-copy" type="button">Exporter pour Claude</button></div><p class="note" id="f-copynote">Copie le résumé de ta balade, puis colle-le à Claude pour une analyse plus poussée.</p></div>
   <p style="color:#d6dbf5">Le Forum des Halles est juste là : RER A direction Marne-la-Vallée–Chessy.</p>
   <div class="row" style="justify-content:center"><button class="btn" id="f-close" type="button">Revoir la carte</button></div>
 </div></div>
@@ -296,6 +343,8 @@ const BADGES=[
  {id:'sparkle',n:'Scintillement',d:"Valider le Pont des Arts entre l'heure pile et 5 minutes après"},
  {id:'defis5',n:'Curieux',d:'Relever 5 défis'},
  {id:'secret3',n:'Fouineur',d:'Trouver 3 lieux secrets'},
+ {id:'dj',n:'DJ de la nuit',d:'Ajouter 5 morceaux à ta bande-son'},
+ {id:'moody',n:'Météo intérieure',d:'Donner ton mood à 5 étapes'},
  {id:'all',n:'Paris by night',d:'Valider les 14 étapes'},
  {id:'perfect',n:'Sans faute',d:'Relever les 14 défis'}
 ];
@@ -310,15 +359,15 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const fmtKm=m=>(m/1000).toFixed(2).replace('.',',');
 const fmtT=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0'):m+':'+String(x).padStart(2,'0')};
 
-let S={started:null,finished:null,done:[],quest:[],secret:[],badges:[],trail:[],walked:0,depart:'19:00',tab:'now',view:null,follow:true};
+let S={started:null,finished:null,done:[],quest:[],secret:[],badges:[],trail:[],walked:0,music:[],moods:{},depart:'19:00',tab:'now',view:null,follow:true};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
 let saveT=0;const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const saveSoon=()=>{clearTimeout(saveT);saveT=setTimeout(save,1500)};
 
-let map,pins=[],legLines=[],stars=[],meMarker=null,accCircle=null,trailLine=null,gps={ok:false,state:'off'},audio=null,wake=null;
+let noteLayer=null,map,pins=[],legLines=[],stars=[],meMarker=null,accCircle=null,trailLine=null,gps={ok:false,state:'off'},audio=null,wake=null;
 const nextIdx=()=>{for(let i=0;i<CP.length;i++)if(!S.done[i])return i;return -1};
 const cnt=a=>a.filter(Boolean).length;
-const score=()=>cnt(S.done)*100+cnt(S.quest)*50+cnt(S.secret)*75+S.badges.length*30;
+const score=()=>cnt(S.done)*100+cnt(S.quest)*50+cnt(S.secret)*75+S.badges.length*30+Math.min(S.music.length,20)*10+Object.keys(S.moods).length*10;
 
 function init(){
   map=L.map('map',{zoomControl:true,zoomSnap:.5,minZoom:12,maxZoom:19}).setView([48.8565,2.3445],15);
@@ -348,8 +397,15 @@ function init(){
   $('locate').addEventListener('click',()=>{if(gps.ok){S.follow=true;$('locate').classList.add('on');map.setView(gps.ll,17)}else{const i=S.view??nextIdx();if(i>=0)map.setView(CP[i].ll,17)}});
   $('depart').value=S.depart;$('depart').addEventListener('input',e=>{S.depart=e.target.value;save();renderList()});
   $('go').addEventListener('click',()=>{if(!S.started)S.started=Date.now();save();$('start').hidden=true;unlockAudio();keepAwake();startGps();render()});
-  $('reset').addEventListener('click',()=>{const b=$('reset');if(b.dataset.sure){const d=S.depart;S={started:Date.now(),finished:null,done:[],quest:[],secret:[],badges:[],trail:[],walked:0,depart:d,tab:'now',view:null,follow:true};save();trailLine.setLatLngs([]);b.textContent='Recommencer la partie';delete b.dataset.sure;stars.forEach((m,i)=>m.setIcon(starIcon(i)));render();showTab('now');map.fitBounds(L.latLngBounds(LEGS.flat()),{padding:[20,20]})}else{b.dataset.sure=1;b.textContent='Toucher encore pour tout effacer'}});
+  $('reset').addEventListener('click',()=>{const b=$('reset');if(b.dataset.sure){const d=S.depart;S={started:Date.now(),finished:null,done:[],quest:[],secret:[],badges:[],trail:[],walked:0,music:[],moods:{},depart:d,tab:'now',view:null,follow:true};save();trailLine.setLatLngs([]);noteLayer.clearLayers();b.textContent='Recommencer la partie';delete b.dataset.sure;stars.forEach((m,i)=>m.setIcon(starIcon(i)));render();showTab('now');map.fitBounds(L.latLngBounds(LEGS.flat()),{padding:[20,20]})}else{b.dataset.sure=1;b.textContent='Toucher encore pour tout effacer'}});
   $('f-close').addEventListener('click',()=>$('finish').classList.remove('on'));
+  noteLayer=L.layerGroup().addTo(map);S.music.forEach(addNoteMarker);
+  $('musicbtn').addEventListener('click',()=>openMusic());
+  $('m-close').addEventListener('click',closeMusic);
+  $('m-q').addEventListener('input',onQuery);
+  $('m-free').addEventListener('click',()=>{const q=$('m-q').value.trim();if(!q){$('m-q').focus();return}addTrack({name:q,artist:'',genre:'',art:'',dur:0})});
+  $('seeBilan').addEventListener('click',showFinish);
+  $('f-copy').addEventListener('click',exportForClaude);
   $('start').hidden=!!S.started;
   if(S.started){startGps();keepAwake()}
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.started&&!S.finished)keepAwake()});
@@ -427,7 +483,7 @@ function checkBadges(){
   if(S.sparkleOk)add('sparkle');
   if(cnt(S.quest)>=5)add('defis5');
   if(cnt(S.secret)>=3)add('secret3');
-  if(cnt(S.done)===CP.length)add('all');
+  if(S.music.length>=5)add('dj');if(Object.keys(S.moods).length>=5)add('moody');if(cnt(S.done)===CP.length)add('all');
   if(cnt(S.quest)===CP.length)add('perfect');
 }
 function render(){
@@ -454,10 +510,13 @@ function render(){
       (S.done[i]?'<button class="btn main" id="nextb" type="button">'+(ni<0?'Voir mon bilan':'Étape suivante')+'</button>':'<button class="btn main" id="here" type="button">J\'y suis</button>')+
       '<a class="btn" href="'+link(from,c.a)+'" target="_blank" rel="noopener">Itinéraire dans Plans</a>'+
     '</div>'+
+    (S.done[i]?'<div class="sec" style="margin-top:14px"><b>Ton mood ici</b> <span class="note">+10</span><div class="moods" id="stopmoods">'+MOODS.map(m=>'<button type="button" data-m="'+m.id+'" aria-pressed="'+(S.moods[i]===m.id)+'"><i style="background:'+m.c+'"></i>'+m.n+'</button>').join('')+'</div><button class="btn" id="stopmusic" type="button">♪ Ajouter ce que j\'écoute</button></div>':'')+
     (i!==ni&&!S.done[i]&&ni>=0?'<p class="note">Tu regardes une étape plus loin. La prochaine est la n° '+(ni+1)+'.</p>':'')+
     (gps.state==='denied'?'<p class="note">Localisation refusée. Sur iPhone : Réglages → Confidentialité → Service de localisation → Sites web Safari → « Lorsque l\'app est active », puis recharge la page. En attendant, « J\'y suis » valide les étapes.</p>':'');
   const q=$('q'+i);if(q)q.addEventListener('change',e=>{S.quest[i]=e.target.checked;if(e.target.checked){toast('Défi réussi · +50');chime([660,880]);buzz(40)}checkBadges();save();render()});
   const h=$('here');if(h)h.addEventListener('click',()=>checkIn(i,false));
+  const sm=$('stopmoods');if(sm)sm.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const first=S.moods[i]==null;S.moods[i]=b.dataset.m;if(first){toast('Mood noté · +10','purple');chime([659,784])}checkBadges();save();render()}));
+  const smu=$('stopmusic');if(smu)smu.addEventListener('click',()=>openMusic(S.moods[i]));
   const nb=$('nextb');if(nb)nb.addEventListener('click',()=>{if(ni<0)showFinish();else{S.view=null;save();render();map.flyTo(CP[ni].ll,17,{duration:.6})}});
   renderList();renderBadges();renderHud();
 }
@@ -491,7 +550,7 @@ function showFinish(){
   $('f-badges').innerHTML=S.badges.map(id=>'<span>'+esc(BADGES.find(b=>b.id===id).n)+'</span>').join('');
   const qd=cnt(S.quest),sd=cnt(S.secret);
   $('f-msg').textContent=qd+' défis sur '+CP.length+', '+sd+' lieux secrets sur '+SECRETS.length+', '+S.badges.length+' badges.';
-  drawMini();$('finish').classList.add('on');confetti(220);
+  drawMini();renderAnalysis();$('finish').classList.add('on');if(S.finished)confetti(220);
 }
 function drawMini(){
   const all=[...ROUTE.flat(),...S.trail.map(p=>[p[0],p[1]])];
@@ -529,6 +588,88 @@ function step(){
   parts=parts.filter(p=>p.life>0);
   parts.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;p.life--;cx.save();cx.translate(p.x*d,p.y*d);cx.rotate(p.a);cx.globalAlpha=Math.min(1,p.life/40);cx.fillStyle=p.c;cx.fillRect(-p.r*d/2,-p.r*d/4,p.r*d,p.r*d/2);cx.restore()});
   raf=parts.length?requestAnimationFrame(step):0;if(!raf)cx.clearRect(0,0,fx.width,fx.height);
+}
+/* music + mood */
+const MOODS=[{id:'melan',n:'Mélancolique',v:1,c:'#7d8cff'},{id:'nost',n:'Nostalgique',v:2,c:'#b18cff'},{id:'calme',n:'Calme',v:3,c:'#4da3ff'},{id:'joy',n:'Joyeux',v:4,c:'#ffc542'},{id:'nrg',n:'Énergique',v:5,c:'#ff6b6b'}];
+const moodOf=id=>MOODS.find(m=>m.id===id);
+let mSel=null,qT=0,qN=0;
+function openMusic(pre){mSel=pre||null;renderMoodPick();$('m-q').value='';$('m-res').innerHTML='';$('music').hidden=false;unlockAudio();setTimeout(()=>$('m-q').focus(),50)}
+function closeMusic(){$('music').hidden=true}
+function renderMoodPick(){$('m-moods').innerHTML=MOODS.map(m=>'<button type="button" data-m="'+m.id+'" aria-pressed="'+(mSel===m.id)+'"><i style="background:'+m.c+'"></i>'+m.n+'</button>').join('');$('m-moods').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{mSel=mSel===b.dataset.m?null:b.dataset.m;renderMoodPick()}))}
+function itunes(term){return new Promise((res,rej)=>{const cb='itcb'+Date.now()+Math.floor(Math.random()*1e4),s=document.createElement('script');const done=()=>{try{delete window[cb]}catch(e){window[cb]=undefined}s.remove();clearTimeout(to)};const to=setTimeout(()=>{done();rej()},7000);window[cb]=d=>{done();res((d&&d.results)||[])};s.onerror=()=>{done();rej()};s.src='https://itunes.apple.com/search?term='+encodeURIComponent(term)+'&entity=song&limit=8&country=FR&callback='+cb;document.body.appendChild(s)})}
+function onQuery(){clearTimeout(qT);const q=$('m-q').value.trim();if(q.length<2){$('m-res').innerHTML='';return}qT=setTimeout(async()=>{const my=++qN;$('m-res').innerHTML='<p class="note">Recherche…</p>';try{const r=await itunes(q);if(my!==qN)return;if(!r.length){$('m-res').innerHTML='<p class="note">Rien trouvé. Touche « Ajouter tel quel ».</p>';return}
+  const items=r.map(x=>({name:String(x.trackName||''),artist:String(x.artistName||''),genre:String(x.primaryGenreName||''),art:/^https:\/\//.test(x.artworkUrl100||'')?String(x.artworkUrl100):'',dur:+x.trackTimeMillis||0}));
+  $('m-res').innerHTML=items.map((t,k)=>'<button type="button" data-k="'+k+'">'+(t.art?'<img alt="" src="'+esc(t.art)+'">':'<span class="noart"></span>')+'<span><b>'+esc(t.name)+'</b><small>'+esc(t.artist)+(t.genre?' · '+esc(t.genre):'')+'</small></span></button>').join('');
+  $('m-res').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>addTrack(items[+b.dataset.k])));
+ }catch(e){if(my===qN)$('m-res').innerHTML='<p class="note">Recherche indisponible pour l\'instant. Touche « Ajouter tel quel ».</p>'}},350)}
+function lastDone(){let k=-1;CP.forEach((c,i)=>{if(S.done[i])k=i});return k}
+function addTrack(t){
+  const ld=lastDone(),ll=gps.ok?gps.ll:(ld>=0?CP[ld].ll:START.ll);
+  const e={t:Date.now(),ll:[+ll[0].toFixed(5),+ll[1].toFixed(5)],stop:ld,mood:mSel,name:t.name.slice(0,120),artist:t.artist.slice(0,120),genre:t.genre.slice(0,60),art:t.art,dur:t.dur};
+  S.music.push(e);if(mSel&&ld>=0&&S.moods[ld]==null)S.moods[ld]=mSel;
+  addNoteMarker(e);closeMusic();toast('Ajouté à ta bande-son · +10','purple');chime([880,1175]);checkBadges();save();render();
+}
+function addNoteMarker(e){if(!noteLayer)return;const m=L.marker(e.ll,{zIndexOffset:500,icon:L.divIcon({className:'',html:'<div class="mnote">♪</div>',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(noteLayer);m.on('click',()=>toast((e.name+(e.artist?' · '+e.artist:'')).slice(0,60),'purple'))}
+const hm=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function paceRows(){const LN=LEN(),rows=[];for(let k=0;k<CP.length;k++){const a=k===0?S.started:S.done[k-1],b=S.done[k];if(a&&b&&b>a){const min=(b-a)/60000,km=LN[k]/1000;if(km>.05&&min>.5)rows.push({k,min,pace:min/km})}}return rows}
+function moodSeries(){return CP.map((c,i)=>S.moods[i]?{i,v:moodOf(S.moods[i]).v}:null).filter(Boolean)}
+function renderAnalysis(){
+  const done=cnt(S.done);$('f-kick').textContent=S.finished?'Parcours terminé':'Bilan en cours · '+done+' étapes sur '+CP.length;$('f-title').textContent=S.finished?'Paris est à toi ce soir':'Ta balade jusqu\'ici';
+  /* tracks */
+  $('f-tracks').innerHTML=S.music.length?S.music.map(e=>'<div>'+(e.art?'<img alt="" src="'+esc(e.art)+'">':'<span class="noart"></span>')+'<span><b>'+esc(e.name)+'</b><small>'+esc(e.artist||'')+(e.stop>=0?' · après '+esc(CP[e.stop].n):' · au départ')+'</small></span><em>'+hm(e.t)+'</em></div>').join(''):'<p class="note">Aucun morceau ajouté. Touche « ♪ Musique » pendant la balade.</p>';
+  /* mood curve */
+  const ms=moodSeries(),W=400,H=170,px=i=>24+i*(W-48)/(CP.length-1),py=v=>H-24-(v-1)*(H-48)/4;
+  let svg=MOODS.map(m=>'<line x1="24" x2="'+(W-24)+'" y1="'+py(m.v)+'" y2="'+py(m.v)+'" stroke="#2a3463" stroke-width="1"/><text x="'+(W-22)+'" y="'+(py(m.v)+4)+'" fill="#a7afd6" font-size="10" text-anchor="end" font-family="Jost,sans-serif">'+m.n+'</text>').join('');
+  if(ms.length>1)svg+='<path d="'+ms.map((p,k)=>(k?'L':'M')+px(p.i).toFixed(1)+' '+py(p.v).toFixed(1)).join('')+'" fill="none" stroke="#ffc542" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+  svg+=ms.map(p=>'<circle cx="'+px(p.i).toFixed(1)+'" cy="'+py(p.v).toFixed(1)+'" r="6" fill="'+moodOf(S.moods[p.i]).c+'" stroke="#fff" stroke-width="1.5"/>').join('');
+  svg+=CP.map((c,i)=>'<text x="'+px(i).toFixed(1)+'" y="'+(H-6)+'" fill="#a7afd6" font-size="10" text-anchor="middle" font-family="Jost,sans-serif">'+(i+1)+'</text>').join('');
+  if(!ms.length)svg+='<text x="200" y="80" fill="#a7afd6" font-size="13" text-anchor="middle" font-family="Jost,sans-serif">Donne ton mood à chaque étape validée</text>';
+  $('f-mood').innerHTML=svg;
+  /* pace */
+  const pr=paceRows(),mx=Math.max(20,...pr.map(r=>r.pace));
+  $('f-pace').innerHTML=pr.length?pr.map(r=>'<div class="pace"><span>→ '+(r.k+1)+'. '+esc(CP[r.k].n.split(' ').slice(0,2).join(' '))+'</span><div style="width:'+Math.min(100,r.pace/mx*100)+'%"></div><b>'+r.pace.toFixed(1).replace('.',',')+' min/km</b></div>').join('')+'<p class="note">Temps entre deux validations, divisé par la longueur du tronçon. Les arrêts photo comptent.</p>':'<p class="note">Valide au moins une étape pour voir ton rythme.</p>';
+  $('f-persona').innerHTML=persona();
+}
+function persona(){
+  const pr=paceRows(),avg=pr.length?pr.reduce((s,r)=>s+r.min,0)/pr.reduce((s,r)=>s+LEN()[r.k]/1000,0):null;
+  const ms=moodSeries(),cntM={};ms.forEach(p=>{const id=S.moods[p.i];cntM[id]=(cntM[id]||0)+1});S.music.forEach(e=>{if(e.mood)cntM[e.mood]=(cntM[e.mood]||0)+1});
+  const dom=Object.keys(cntM).sort((a,b)=>cntM[b]-cntM[a])[0];
+  const gen={};S.music.forEach(e=>{if(e.genre)gen[e.genre]=(gen[e.genre]||0)+1});const topG=Object.keys(gen).sort((a,b)=>gen[b]-gen[a])[0];
+  const art={};S.music.forEach(e=>{if(e.artist)art[e.artist]=(art[e.artist]||0)+1});const topA=Object.keys(art).sort((a,b)=>art[b]-art[a])[0];
+  const speed=avg==null?null:(avg<12?'fast':avg<17?'mid':'slow');
+  let title='Explorateur nocturne',line="Tu as pris Paris comme un terrain de jeu, une étape après l'autre.";
+  if(dom==='nost'||dom==='melan'){title=speed==='fast'?'Romantique pressé':'Poète des quais';line="Ta balade avait quelque chose d'un film : la Seine, les lumières, et une pointe de nostalgie dans les oreilles."}
+  else if(dom==='joy'){title=speed==='slow'?'Flâneur lumineux':'Rayon de soleil de Noël';line="Tu as marché le sourire aux lèvres : Paris t'a rendu ta bonne humeur."}
+  else if(dom==='nrg'){title=speed==='fast'?'Comète de Noël':'Pile électrique';line="Tu as avalé les rues avec de l'énergie à revendre."}
+  else if(dom==='calme'){title='Promeneur zen';line="Tu as pris le temps : pas de foule, juste toi, la ville et la musique."}
+  else if(speed==='slow'){title='Contemplatif';line="Tu t'es arrêté pour regarder. C'est comme ça qu'on voit vraiment Paris."}
+  const out=['<b>'+esc(title)+'</b>','<p>'+esc(line)+'</p>'];
+  const t=S.started?((S.finished||Date.now())-S.started):0;
+  out.push('<p>'+(S.walked>50?fmtKm(S.walked)+' km marchés':cnt(S.done)+' étapes validées')+' en '+fmtT(t)+(avg?', à '+avg.toFixed(1).replace('.',',')+' min/km en moyenne ('+(speed==='fast'?'bon rythme':speed==='mid'?'rythme de flâneur':'rythme contemplatif')+')':'')+'.</p>');
+  if(topA)out.push('<p>Artiste de la soirée : <b style="display:inline;font-size:inherit;color:var(--ink)">'+esc(topA)+'</b>'+(topG?', ambiance '+esc(topG):'')+'. '+S.music.length+' morceau'+(S.music.length>1?'x':'')+' dans ta bande-son.</p>');
+  if(ms.length>=3){const a=ms.slice(0,Math.ceil(ms.length/2)).reduce((s,p)=>s+p.v,0)/Math.ceil(ms.length/2),b=ms.slice(Math.floor(ms.length/2)).reduce((s,p)=>s+p.v,0)/Math.ceil(ms.length/2);const best=ms.reduce((x,y)=>y.v>x.v?y:x);
+    out.push('<p>'+(b>a+.4?'Ton mood est monté au fil de la balade.':b<a-.4?'Ton mood est descendu vers la fin : la fatigue, ou la nuit qui tombe ?':'Ton mood est resté stable tout du long.')+' Ton meilleur moment : '+esc(CP[best.i].n)+'.</p>')}
+  const sec=cnt(S.secret),q=cnt(S.quest);
+  if(sec>=4)out.push('<p>'+sec+' lieux secrets trouvés : tu as l\'œil.</p>');else if(q>=8)out.push('<p>'+q+' défis relevés : tu as joué le jeu à fond.</p>');
+  return out.join('');
+}
+function exportText(){
+  const L2=[],t=S.started?((S.finished||Date.now())-S.started):0;
+  L2.push('Ma balade de nuit à Paris, le '+new Date(S.started||Date.now()).toLocaleDateString('fr-FR')+(S.started?' (départ '+hm(S.started)+')':''));
+  L2.push('Distance marchée (GPS) : '+fmtKm(S.walked)+' km · durée : '+fmtT(t)+' · '+score()+' points');
+  L2.push('Étapes :');CP.forEach((c,i)=>L2.push('- '+(i+1)+'. '+c.n+(S.done[i]?' · validée à '+hm(S.done[i]):' · non validée')+(S.moods[i]?' · mood : '+moodOf(S.moods[i]).n:'')+(S.quest[i]?' · défi relevé':'')));
+  L2.push('Bande-son :');if(S.music.length)S.music.forEach(e=>L2.push('- '+hm(e.t)+' · '+e.name+(e.artist?' — '+e.artist:'')+(e.genre?' ('+e.genre+')':'')+(e.stop>=0?' · après '+CP[e.stop].n:'')+(e.mood?' · mood : '+moodOf(e.mood).n:'')));else L2.push('- (aucun morceau)');
+  const pr=paceRows();if(pr.length){L2.push('Rythme par tronçon :');pr.forEach(r=>L2.push('- vers '+CP[r.k].n+' : '+r.pace.toFixed(1)+' min/km'))}
+  L2.push('Lieux secrets : '+(SECRETS.filter((s,i)=>S.secret[i]).map(s=>s.n).join(', ')||'aucun'));
+  L2.push('Badges : '+S.badges.map(id=>BADGES.find(b=>b.id===id).n).join(', '));
+  L2.push('');L2.push("Fais-moi une analyse fun de ma balade : mon mood, ma musique, mon rythme, et ce que ça dit de ma soirée.");
+  return L2.join('\n');
+}
+async function exportForClaude(){
+  const txt=exportText();let ok=false;
+  try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
+  if(ok){$('f-copynote').textContent='Copié. Colle-le dans ta conversation avec Claude.';toast('Résumé copié','gold')}
+  else{$('f-copynote').innerHTML='Copie impossible ici : sélectionne le texte ci-dessous et copie-le.<textarea readonly id="f-ta"></textarea>';$('f-ta').value=txt;$('f-ta').focus();$('f-ta').select()}
 }
 addEventListener('pagehide',save);
 init();
