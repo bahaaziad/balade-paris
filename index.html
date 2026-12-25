@@ -125,7 +125,7 @@ label.time input{font:inherit;font-size:16px;background:var(--panel2);color:var(
 <div id="app">
   <header>
     <div class="stat"><b id="score">0</b><span>points</span></div>
-    <div class="stat"><b id="count">0/11</b><span>étapes</span></div>
+    <div class="stat"><b id="count">0/14</b><span>étapes</span></div>
     <div class="stat"><b id="km">0,00</b><span>km marchés</span></div>
     <div class="stat"><b id="clock">0:00</b><span>temps</span></div>
   </header>
@@ -168,7 +168,7 @@ label.time input{font:inherit;font-size:16px;background:var(--panel2);color:var(
         <li>Pas de GPS ? Le bouton <b>J'y suis</b> valide l'étape à la main.</li>
       </ul>
       <h3>Le parcours</h3>
-      <p>Il évite le parvis de Notre-Dame, la rue de la Huchette et les Champs-Élysées. Il passe par l'arrière de Notre-Dame, l'intérieur de l'île Saint-Louis, la place Dauphine et des rues calmes du 1er. Le musée du Louvre est fermé le 25 décembre (louvre.fr).</p>
+      <p>Il évite le parvis de Notre-Dame, la rue de la Huchette et les Champs-Élysées. Il passe par l'arrière de Notre-Dame, l'intérieur de l'île Saint-Louis, la montagne Sainte-Geneviève (Panthéon), la place Saint-Sulpice, la place Dauphine et des rues calmes du 1er. Le musée du Louvre est fermé le 25 décembre (louvre.fr).</p>
       <p><b>Aller :</b> RER A jusqu'à Châtelet–Les Halles. <b>Retour :</b> le Forum des Halles est à côté de Saint-Eustache, RER A direction Marne-la-Vallée–Chessy pour Neuilly-Plaisance. Jour férié : vérifie l'heure du dernier train.</p>
       <p class="note">Carte © contributeurs OpenStreetMap. Tracé à pied calculé par le service de routage OpenStreetMap (FOSSGIS) quand il répond. Scintillement de la tour Eiffel : à chaque début d'heure après la tombée de la nuit, 5 minutes (toureiffel.paris).</p>
       <div class="row"><button class="btn ghost" id="reset" type="button">Recommencer la partie</button></div>
@@ -182,9 +182,9 @@ label.time input{font:inherit;font-size:16px;background:var(--panel2);color:var(
 
 <div id="start">
   <div class="card">
-    <div class="kicker">Ce soir · environ 6 km</div>
+    <div class="kicker">Ce soir · environ 8,5 km · 2h30</div>
     <h2>Le jeu de piste de Noël</h2>
-    <p>Onze étapes dans des rues calmes, la Seine de nuit, des lieux secrets et des badges.</p>
+    <p>Quatorze étapes dans des rues calmes : les îles, la Seine, la montagne Sainte-Geneviève, Saint-Germain et le Louvre, avec des lieux secrets et des badges.</p>
     <ul>
       <li>Ton trajet se dessine en bleu en direct.</li>
       <li>Les tronçons faits passent au vert.</li>
@@ -232,6 +232,15 @@ const CP=[
  {n:'Saint-Julien-le-Pauvre',a:'Église Saint-Julien-le-Pauvre, Paris',ll:[48.8517,2.3468],
   t:"Une des plus anciennes églises de Paris (XIIe siècle). Juste à côté, le square René-Viviani garde un robinier planté vers 1601, présenté comme le plus vieil arbre de Paris.",
   q:"Repère le vieil arbre soutenu par des béquilles.",qs:"S'il fait trop sombre, cherche-le à travers la grille."},
+ {n:'Saint-Étienne-du-Mont',a:'Église Saint-Étienne-du-Mont, Paris',ll:[48.8466,2.3479],
+  t:"On grimpe la rue de la Montagne-Sainte-Geneviève, calme et en pente, jusqu'à cette église à la façade étonnante. C'est sur ses marches que le héros de Midnight in Paris attend minuit.",
+  q:"Assieds-toi une minute sur les marches, comme dans le film.",qs:"Les marches sont sur le côté de l'église, rue de la Montagne-Sainte-Geneviève."},
+ {n:'Panthéon',a:'Panthéon, Paris',ll:[48.8463,2.3452],
+  t:"Le grand dôme éclairé, au sommet de la montagne Sainte-Geneviève. Sur le fronton : « Aux grands hommes la patrie reconnaissante ».",
+  q:"Retourne-toi vers l'ouest : la rue Soufflot file droit vers le Luxembourg.",qs:"Au loin, par temps clair, on devine la tour Eiffel."},
+ {n:'Saint-Sulpice',a:'Place Saint-Sulpice, Paris',ll:[48.8510,2.3346],
+  t:"Grande place calme avec la fontaine des Quatre-Évêques, devant une église aux deux tours différentes.",
+  q:"Compare les deux tours de l'église : laquelle est restée inachevée ?",qs:"Regarde bien le haut des tours."},
  {n:'Place Dauphine',a:'Place Dauphine, Paris',ll:[48.8566,2.3424],
   t:"Place triangulaire voulue par Henri IV, cachée à deux pas du Pont-Neuf. Arbres, réverbères, et presque personne le soir.",
   q:"Traverse le triangle jusqu'à sa pointe.",qs:"Tu arrives sur l'arrière du Palais de justice."},
@@ -250,26 +259,30 @@ const CP=[
 ];
 const START={n:'Châtelet–Les Halles',ll:[48.8616,2.3470]};
 const LEGS=[
- [[48.8616,2.3470],[48.8600,2.3480],[48.8588,2.3478],[48.8582,2.3482],[48.8580,2.3488]],
- [[48.8580,2.3488],[48.8572,2.3490],[48.8565,2.3488],[48.8554,2.3483],[48.8550,2.3492],[48.8545,2.3497],[48.85363,2.35093]],
- [[48.85363,2.35093],[48.8540,2.3505],[48.8536,2.3515],[48.8531,2.3524],[48.8528,2.3528]],
- [[48.8528,2.3528],[48.8524,2.3536],[48.8521,2.3548],[48.8518,2.3560],[48.8516,2.3571]],
+ [[48.8616,2.347],[48.86,2.348],[48.8588,2.3478],[48.8582,2.3482],[48.858,2.3488]],
+ [[48.858,2.3488],[48.8572,2.349],[48.8565,2.3488],[48.8554,2.3483],[48.855,2.3492],[48.8545,2.3497],[48.85363,2.35093]],
+ [[48.85363,2.35093],[48.854,2.3505],[48.8536,2.3515],[48.8531,2.3524],[48.8528,2.3528]],
+ [[48.8528,2.3528],[48.8524,2.3536],[48.8521,2.3548],[48.8518,2.356],[48.8516,2.3571]],
  [[48.8516,2.3571],[48.8518,2.3557],[48.8513,2.3553],[48.8507,2.3548],[48.8504,2.3546]],
- [[48.8504,2.3546],[48.8505,2.3535],[48.8511,2.3512],[48.8516,2.3495],[48.8520,2.3480],[48.8520,2.3472],[48.8517,2.3468]],
- [[48.8517,2.3468],[48.8522,2.3466],[48.8527,2.3460],[48.8533,2.3450],[48.8536,2.3442],[48.8543,2.3430],[48.8551,2.3418],[48.8560,2.3406],[48.8566,2.3410],[48.8568,2.3415],[48.8566,2.3424]],
+ [[48.8504,2.3546],[48.8505,2.3535],[48.8511,2.3512],[48.8516,2.3495],[48.852,2.348],[48.852,2.3472],[48.8517,2.3468]],
+ [[48.8517,2.3468],[48.85,2.3485],[48.8466,2.3479]],
+ [[48.8466,2.3479],[48.8463,2.3452]],
+ [[48.8463,2.3452],[48.847,2.34],[48.849,2.337],[48.851,2.3346]],
+ [[48.851,2.3346],[48.853,2.338],[48.8555,2.34],[48.8566,2.3424]],
  [[48.8566,2.3424],[48.8568,2.3415],[48.8563,2.3405],[48.8568,2.3395],[48.8574,2.3383],[48.8578,2.3376],[48.8585,2.3375]],
  [[48.8585,2.3375],[48.8592,2.3377],[48.8595,2.3388],[48.8597,2.3397],[48.8601,2.3399]],
  [[48.8601,2.3399],[48.8608,2.3403],[48.8615,2.3417],[48.8625,2.3424],[48.8638,2.3426],[48.8648,2.3428],[48.8653,2.3418],[48.8656,2.3412]],
- [[48.8656,2.3412],[48.8650,2.3428],[48.8647,2.3440],[48.8645,2.3449],[48.8639,2.3453],[48.8634,2.3451]]
+ [[48.8656,2.3412],[48.865,2.3428],[48.8647,2.344],[48.8645,2.3449],[48.8639,2.3453],[48.8634,2.3451]]
 ];
 const TAIL=[[48.8634,2.3451],[48.8626,2.3460],[48.8620,2.3465]];
 
-const VIA={6:[[48.8536,2.3446]]};
+const VIA={};
 const SECRETS=[
  {n:'Berthillon',ll:[48.8517,2.3566],t:"Le glacier le plus connu de Paris, rue Saint-Louis-en-l'Île."},
  {n:'Shakespeare and Company',ll:[48.8526,2.3471],t:"La librairie anglophone face à Notre-Dame, rue de la Bûcherie."},
  {n:'Statue d\u2019Henri IV',ll:[48.8571,2.3411],t:"Henri IV à cheval, au milieu du Pont-Neuf."},
  {n:'Institut de France',ll:[48.8574,2.3372],t:"La coupole de l'Académie française, face au Pont des Arts."},
+ {n:'Tour Clovis',ll:[48.8459,2.3486],t:"Le clocher de l'ancienne abbaye Sainte-Geneviève, aujourd'hui dans le lycée Henri-IV."},
  {n:'Bourse de Commerce',ll:[48.8628,2.3428],t:"La rotonde de la collection Pinault, près des Halles."}
 ];
 const BADGES=[
@@ -277,14 +290,16 @@ const BADGES=[
  {id:'km1',n:'1 km',d:'Marcher 1 km avec le GPS'},
  {id:'km3',n:'3 km',d:'Marcher 3 km avec le GPS'},
  {id:'km5',n:'5 km',d:'Marcher 5 km avec le GPS'},
+ {id:'km8',n:'8 km',d:'Marcher 8 km avec le GPS'},
+ {id:'summit',n:'Montagne',d:'Monter jusqu\'au Panthéon'},
  {id:'iles',n:'Insulaire',d:'Valider les étapes 2, 3 et 4 sur les îles'},
  {id:'sparkle',n:'Scintillement',d:"Valider le Pont des Arts entre l'heure pile et 5 minutes après"},
  {id:'defis5',n:'Curieux',d:'Relever 5 défis'},
  {id:'secret3',n:'Fouineur',d:'Trouver 3 lieux secrets'},
- {id:'all',n:'Paris by night',d:'Valider les 11 étapes'},
- {id:'perfect',n:'Sans faute',d:'Relever les 11 défis'}
+ {id:'all',n:'Paris by night',d:'Valider les 14 étapes'},
+ {id:'perfect',n:'Sans faute',d:'Relever les 14 défis'}
 ];
-const SPEED=75,PAUSE=3,UNLOCK=60,SECRET_R=35,KEY='balade-noel-2026-v2';
+const SPEED=75,PAUSE=3,UNLOCK=60,SECRET_R=35,KEY='balade-noel-2026-v3';
 const R=6371000,rad=x=>x*Math.PI/180;
 const hav=(a,b)=>{const dl=rad(b[0]-a[0]),dn=rad(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 const len=p=>p.slice(1).reduce((s,q,i)=>s+hav(p[i],q),0);
@@ -350,7 +365,7 @@ function link(from,to){return 'https://maps.apple.com/directions?source='+encode
 
 /* route snapped to real streets (OSM foot router), cached */
 async function loadRoutes(){
-  let cache=null;try{cache=JSON.parse(localStorage.getItem('balade-routes-v3')||'null')}catch(e){}
+  let cache=null;try{cache=JSON.parse(localStorage.getItem('balade-routes-v4')||'null')}catch(e){}
   if(cache&&cache.length===LEGS.length){ROUTE=cache;applyRoutes();return}
   try{
     const out=[];
@@ -365,7 +380,7 @@ async function loadRoutes(){
       const L0=len(g);if(L0>len(LEGS[i])*2.2+300)throw 0;
       out.push(g);
     }
-    ROUTE=out;try{localStorage.setItem('balade-routes-v3',JSON.stringify(out))}catch(e){}
+    ROUTE=out;try{localStorage.setItem('balade-routes-v4',JSON.stringify(out))}catch(e){}
     applyRoutes();
   }catch(e){/* keep drawn lines */}
 }
@@ -399,7 +414,7 @@ function checkIn(i,auto){
   if(S.done[i])return;
   S.done[i]=Date.now();S.view=i;
   celebrate('Étape '+(i+1)+' validée',CP[i].n+' · +100',auto?'GPS':'');
-  if(i===7){const d=new Date();if(d.getMinutes()<5&&d.getHours()>=17)S.sparkleOk=true}
+  if(i===10){const d=new Date();if(d.getMinutes()<5&&d.getHours()>=17)S.sparkleOk=true}
   checkBadges();save();render();
   if(nextIdx()<0){S.finished=Date.now();save();setTimeout(showFinish,2200)}
 }
@@ -407,7 +422,7 @@ function findSecret(i){S.secret[i]=Date.now();stars[i].setIcon(starIcon(i));cele
 function checkBadges(){
   const has=id=>S.badges.includes(id),add=id=>{if(!has(id)){S.badges.push(id);const b=BADGES.find(x=>x.id===id);setTimeout(()=>{toast('Badge : '+b.n+' · +30','gold');chime([784,988,1319]);buzz([60,40,60])},1400)}};
   if(cnt(S.done)>=1)add('first');
-  if(S.walked>=1000)add('km1');if(S.walked>=3000)add('km3');if(S.walked>=5000)add('km5');
+  if(S.walked>=1000)add('km1');if(S.walked>=3000)add('km3');if(S.walked>=5000)add('km5');if(S.walked>=8000)add('km8');if(S.done[7])add('summit');
   if(S.done[1]&&S.done[2]&&S.done[3])add('iles');
   if(S.sparkleOk)add('sparkle');
   if(cnt(S.quest)>=5)add('defis5');
