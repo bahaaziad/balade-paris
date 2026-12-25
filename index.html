@@ -26,6 +26,7 @@ header h1{font-size:19px;line-height:1.1;margin:0;font-weight:600;flex:1}
 #bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--gold2),var(--gold));width:0;transition:width .5s}
 #mapwrap{position:relative;min-height:0}
 #map{position:absolute;inset:0;background:#0d1328}
+.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
 .leaflet-container{background:#0d1328;font-family:Jost,system-ui,sans-serif}
 .leaflet-control-zoom a{background:var(--panel)!important;color:var(--ink)!important;border-color:var(--line)!important;width:40px!important;height:40px!important;line-height:40px!important}
 .leaflet-control-attribution{background:rgba(10,14,28,.75)!important;color:var(--mute)!important;font-size:11px}
@@ -152,7 +153,7 @@ label.time input{font:inherit;font-size:16px;background:var(--panel2);color:var(
     <h2>Le jeu de piste de Noël</h2>
     <p>Onze étapes, des rues calmes, la Seine de nuit. Valide chaque étape pour gagner des points et relève les défis en route.</p>
     <p class="note" id="gpsnote"></p>
-    <p class="note">Pour le GPS et l'Apple Watch, ouvre le parcours dans Plans (bouton sur chaque étape), puis valide les étapes ici.</p>
+    <p class="note">Touche « Commencer », puis autorise la localisation : ton point bleu avance sur la carte et chaque étape se valide toute seule à moins de 40 m.</p>
     <div class="row"><button class="btn main" id="go" type="button">Commencer la balade</button></div>
   </div>
 </div>
@@ -263,11 +264,8 @@ function score(){return S.done.filter(Boolean).length*100+S.quest.filter(Boolean
 function init(){
   map=L.map('map',{zoomControl:true,attributionControl:true,zoomSnap:.5,minZoom:13,maxZoom:19}).setView([48.8565,2.3445],15);
   map.attributionControl.setPrefix('');
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'&copy; OpenStreetMap &copy; CARTO'}).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
   const pane=map.createPane('river');pane.style.zIndex=350;
-  SEINE.forEach(s=>{seineLines.push([L.polyline(s.p,{pane:'river',color:'#163a6b',weight:10,lineCap:'round',lineJoin:'round',interactive:false}).addTo(map),s.w])});
-  STREETS.forEach(p=>L.polyline(p,{color:'#222b55',weight:4,interactive:false}).addTo(map));
-  LABELS.forEach(l=>L.marker(l.ll,{interactive:false,icon:L.divIcon({className:'',html:'<div class="lbl '+(l.c||'')+'">'+esc(l.t)+'</div>',iconSize:[0,0],iconAnchor:[30,8]})}).addTo(map));
   LEGS.forEach((p,i)=>{
     const glow=L.polyline(p,{color:'#ffc542',weight:12,opacity:.18,interactive:false}).addTo(map);
     const core=L.polyline(p,{color:'#ffc542',weight:4,opacity:.95,dashArray:null,interactive:false}).addTo(map);
