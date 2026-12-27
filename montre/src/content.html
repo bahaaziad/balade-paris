@@ -1,0 +1,58 @@
+<header class="titre">
+  <div class="kicker">M2 Probabilités &amp; Finance · fiche test</div>
+  <h1>Itô, Girsanov et Black–Scholes</h1>
+  <p class="sous">Page d'essai pour la lecture sur Apple Watch Ultra : formules pré-rendues en SVG, nettes à tout zoom.</p>
+</header>
+
+<section>
+  <h2><span class="num">1</span> Cadre</h2>
+  <p>Espace filtré <itex>(\Omega,\mathcal F,(\mathcal F_t)_{t\in[0,T]},\mathbb P)</itex> vérifiant les conditions habituelles, <itex>W</itex> un <itex>(\mathcal F_t)</itex>-mouvement brownien standard, <itex>r\ge 0</itex> constant.</p>
+  <tex>dS_t=\mu S_t\,dt+\sigma S_t\,dW_t,\qquad S_t=S_0\exp\!\Big(\big(\mu-\tfrac{\sigma^2}{2}\big)t+\sigma W_t\Big).</tex>
+</section>
+
+<section>
+  <h2><span class="num">2</span> Formule d'Itô</h2>
+  <p>Pour <itex>f\in C^{1,2}([0,T]\times\mathbb R)</itex> et <itex>X</itex> une semimartingale continue :</p>
+  <tex>f(t,X_t)=f(0,X_0)+\int_0^t\partial_t f\,ds+\int_0^t\partial_x f\,dX_s+\frac12\int_0^t\partial_{xx}f\,d\langle X\rangle_s .</tex>
+  <div class="boite piege"><b>Piège.</b> Le terme <itex>\tfrac12\partial_{xx}f\,d\langle X\rangle</itex> disparaît seulement si <itex>X</itex> est à variation finie. Pour <itex>\log S_t</itex> il donne le <itex>-\tfrac{\sigma^2}{2}</itex>.</div>
+</section>
+
+<section>
+  <h2><span class="num">3</span> Girsanov et probabilité risque-neutre</h2>
+  <p>Avec <itex>\theta=\frac{\mu-r}{\sigma}</itex> (prime de risque de marché), on définit</p>
+  <tex>\left.\frac{d\mathbb Q}{d\mathbb P}\right|_{\mathcal F_T}=\exp\!\Big(-\theta W_T-\tfrac12\theta^2T\Big),\qquad \widetilde W_t=W_t+\theta t .</tex>
+  <p>Novikov est trivialement vérifié (<itex>\theta</itex> constant), donc <itex>\widetilde W</itex> est un <itex>\mathbb Q</itex>-brownien et <itex>e^{-rt}S_t</itex> une <itex>\mathbb Q</itex>-martingale.</p>
+</section>
+
+<section>
+  <h2><span class="num">4</span> EDP et formule fermée</h2>
+  <p>Par Feynman–Kac, <itex>C(t,S)=\mathbb E^{\mathbb Q}\big[e^{-r(T-t)}(S_T-K)^+\,\big|\,S_t=S\big]</itex> résout</p>
+  <tex>\partial_t C+\tfrac12\sigma^2S^2\,\partial_{SS}C+rS\,\partial_S C-rC=0,\qquad C(T,S)=(S-K)^+ .</tex>
+  <tex>C=S\,N(d_1)-Ke^{-r\tau}N(d_2),\qquad d_{1,2}=\frac{\ln(S/K)+\big(r\pm\frac{\sigma^2}{2}\big)\tau}{\sigma\sqrt\tau},\quad \tau=T-t.</tex>
+  <figure>
+    {{PLOT}}
+    <figcaption>Prix du call (bleu) et payoff <itex>(S-K)^+</itex> (gris) pour <itex>K=100</itex>, <itex>\sigma=20\%</itex>, <itex>r=2\%</itex>, <itex>\tau=1</itex>.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2><span class="num">5</span> Grecques du call</h2>
+  <table>
+    <tr><th>Grecque</th><th>Expression</th></tr>
+    <tr><td>Delta</td><td><itex>\Delta=N(d_1)</itex></td></tr>
+    <tr><td>Gamma</td><td><itex>\Gamma=\dfrac{\varphi(d_1)}{S\sigma\sqrt\tau}</itex></td></tr>
+    <tr><td>Vega</td><td><itex>\mathcal V=S\varphi(d_1)\sqrt\tau</itex></td></tr>
+    <tr><td>Theta</td><td><itex>\Theta=-\dfrac{S\varphi(d_1)\sigma}{2\sqrt\tau}-rKe^{-r\tau}N(d_2)</itex></td></tr>
+  </table>
+  <p>Contrôle : en remplaçant dans l'EDP, <itex>\Theta+\tfrac12\sigma^2S^2\Gamma+rS\Delta-rC=0</itex>.</p>
+</section>
+
+<section>
+  <h2><span class="num">6</span> Question type examen</h2>
+  <div class="boite exo"><b>Exercice.</b> Montrer que <itex>\Gamma=\dfrac{\varphi(d_1)}{S\sigma\sqrt\tau}</itex>, en utilisant l'identité <itex>S\varphi(d_1)=Ke^{-r\tau}\varphi(d_2)</itex>.</div>
+  <p><b>Éléments de preuve.</b> On a <itex>\partial_S d_1=\partial_S d_2=\frac{1}{S\sigma\sqrt\tau}</itex>. En dérivant <itex>C</itex> :</p>
+  <tex>\partial_S C=N(d_1)+\underbrace{S\varphi(d_1)-Ke^{-r\tau}\varphi(d_2)}_{=\,0}\cdot\frac{1}{S\sigma\sqrt\tau}=N(d_1),</tex>
+  <p>puis <itex>\Gamma=\partial_S N(d_1)=\varphi(d_1)\,\partial_S d_1</itex>. ∎</p>
+</section>
+
+<footer>Fin de la page test · double-tape pour revenir à la vue entière</footer>
